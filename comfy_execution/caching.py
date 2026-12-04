@@ -55,7 +55,11 @@ class Unhashable:
 def to_hashable(obj):
     # So that we don't infinitely recurse since frozenset and tuples
     # are Sequences.
-    if isinstance(obj, (int, float, str, bool, bytes, type(None))):
+    if isinstance(obj, (bool, float)):
+        # True == 1 == 1.0 (and hash alike) in Python; keep literals of different types
+        # apart so e.g. a re-queue with `true` instead of `1` is not a cache hit.
+        return (type(obj).__name__, obj)
+    if isinstance(obj, (int, str, bytes, type(None))):
         return obj
     elif isinstance(obj, Mapping):
         return frozenset([(to_hashable(k), to_hashable(v)) for k, v in sorted(obj.items())])
